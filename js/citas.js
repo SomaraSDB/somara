@@ -13,7 +13,7 @@ import {
 } from './config.js';
 import {
   $, esc, aviso, abrirModal, confirmar, isoDe, hoyISO, mayuscula, fechaDeISO,
-  iniciales, fmtTelefono, textoDuracion, opcionesDuracion, hhmm,
+  iniciales, fmtTelefono, textoDuracion, opcionesDuracion, hhmm, enlaceWhatsApp,
 } from './ui.js';
 
 const PX = 1.6; // píxeles por minuto en la agenda (15 min = 24 px)
@@ -341,13 +341,9 @@ function listaTratamientos(arr) {
   return t.length === 1 ? t[0] : `${t.slice(0, -1).join(', ')} y ${t.at(-1)}`;
 }
 
-function enlaceWhatsApp(c) {
-  const tel = telefonoCliente(c).trim();
-  let dig = tel.replace(/\D/g, '');
-  if (dig.startsWith('00')) dig = dig.slice(2);
-  else if (!tel.startsWith('+') && dig.length === 9) dig = '34' + dig; // móvil español sin prefijo
+function enlaceRecordatorio(c) {
   const msg = mensajeRecordatorio({ hora: hhmm(minDe(new Date(c.inicio))), tratamiento: listaTratamientos(c.tratamientos) });
-  return `https://wa.me/${dig}?text=${encodeURIComponent(msg)}`;
+  return enlaceWhatsApp(telefonoCliente(c), msg);
 }
 
 async function marcarEnviado(id) {
@@ -369,7 +365,7 @@ async function pintarListaRecordatorios(f) {
     let accion;
     if (!tel) accion = '<span class="etiqueta">Sin teléfono</span>';
     else if (!aceptaWhatsapp(c)) accion = '<span class="etiqueta">No acepta WhatsApp</span>';
-    else accion = `<a class="btn-wa ${c.recordatorio ? 'enviado' : ''}" href="${esc(enlaceWhatsApp(c))}" target="_blank" rel="noopener" data-id="${esc(c.id)}">
+    else accion = `<a class="btn-wa ${c.recordatorio ? 'enviado' : ''}" href="${esc(enlaceRecordatorio(c))}" target="_blank" rel="noopener" data-id="${esc(c.id)}">
         ${c.recordatorio ? 'Enviado · reenviar' : 'Enviar WhatsApp'}</a>`;
     return `<li class="recordatorio">
       <span class="r-hora">${hhmm(minDe(new Date(c.inicio)))}</span>

@@ -4,7 +4,8 @@
 
 import { db } from './db.js';
 import { datosHoy, sincronizarHoy, abrirRecordatorios } from './citas.js';
-import { $, esc, mayuscula, iniciales } from './ui.js';
+import { $, esc, mayuscula, iniciales, enlaceWhatsApp } from './ui.js';
+import { mensajeCumpleanos } from './config.js';
 
 let ctx = null; // { estado, irA, euros }
 const DIAS_CUMPLES = 7;
@@ -48,6 +49,27 @@ function textoCumple({ dias, fecha, edad }) {
   return `${mayuscula(fecha.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' }))} · ${edad} años`;
 }
 
+// Fecha del cumpleaños de este año (AAAA-MM-DD): sirve para saber si ya se felicitó.
+const claveCumple = (fecha) =>
+  `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(fecha.getDate()).padStart(2, '0')}`;
+
+function botonFelicitar({ cliente, fecha }) {
+  if (!cliente.telefono) return '<span class="etiqueta">Sin teléfono</span>';
+  if (cliente.aceptaWhatsapp === false) return '<span class="etiqueta">No acepta WhatsApp</span>';
+  const enviado = cliente.felicitado === claveCumple(fecha);
+  return `<a class="btn-wa compacto ${enviado ? 'enviado' : ''}" href="${esc(enlaceWhatsApp(cliente.telefono, mensajeCumpleanos()))}"
+      target="_blank" rel="noopener" data-felicitar="${esc(cliente.id)}" data-cumple="${claveCumple(fecha)}">
+      ${enviado ? 'Enviado · reenviar' : 'Felicitar'}</a>`;
+}
+
+async function marcarFelicitado(id, clave) {
+  const cliente = ctx.estado.clientes.find((c) => c.id === id);
+  if (!cliente) return;
+  cliente.felicitado = clave;
+  await db.guardar('clientes', cliente);
+  if (activa()) pintarInicio(false);
+}
+
 export async function pintarInicio(sincronizar = true) {
   const ahora = new Date();
   const [caja, hoy] = await Promise.all([cajaDeHoy(), datosHoy()]);
@@ -72,6 +94,7 @@ export async function pintarInicio(sincronizar = true) {
         <li class="${x.dias === 0 ? 'cumple-hoy' : ''}">
           <span class="avatar">${iniciales(x.cliente.nombre)}</span>
           <span class="det"><strong>${esc(x.cliente.nombre)}</strong><small>${esc(textoCumple(x))}</small></span>
+          ${botonFelicitar(x)}
         </li>`).join('')}</ul>`
     : `<p class="inicio-vacio">Ningún cumpleaños esta semana.</p>`;
 
@@ -123,6 +146,9 @@ export async function pintarInicio(sincronizar = true) {
 export function montarInicio(contexto) {
   ctx = contexto;
   $('#inicio').onclick = (e) => {
+    const wa = e.target.closest('[data-felicitar]');
+    // El enlace abre WhatsApp por sí solo; aquí solo se anota que ya se felicitó.
+    if (wa) { setTimeout(() => marcarFelicitado(wa.dataset.felicitar, wa.dataset.cumple), 300); return; }
     const b = e.target.closest('[data-ir]');
     if (!b) return;
     if (b.dataset.ir === 'recordatorios') { ctx.irA('citas'); abrirRecordatorios(); }

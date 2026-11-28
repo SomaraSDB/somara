@@ -629,7 +629,7 @@ function abrirEditorCliente(cliente, alGuardar) {
     <label>Fecha de nacimiento <input type="date" id="m-nacimiento" value="${esc(cliente.nacimiento || '')}" max="${hoyISO()}"></label>
     <label>Teléfono móvil <input type="tel" id="m-telefono" value="${esc(cliente.telefono || '')}" inputmode="tel" placeholder="600 000 000" autocomplete="off"></label>
     <label class="casilla">
-      <input type="checkbox" id="m-whatsapp" ${cliente.aceptaWhatsapp === false ? '' : 'checked'}> Acepta recibir recordatorios de citas por WhatsApp
+      <input type="checkbox" id="m-whatsapp" ${cliente.aceptaWhatsapp === false ? '' : 'checked'}> Acepta recibir mensajes por WhatsApp (recordatorios de citas y felicitación de cumpleaños)
     </label>
     <div class="modal-acciones">
       ${nuevo ? '' : '<button type="button" class="btn-peligro izq" id="m-borrar">Eliminar</button>'}

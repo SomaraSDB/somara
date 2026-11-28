@@ -63,4 +63,12 @@ export const hhmm = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:$
 export function iniciales(nombre) {
   return esc(String(nombre || '?').trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() || '').join(''));
 }
+// Enlace que abre WhatsApp con el mensaje ya escrito para ese teléfono.
+export function enlaceWhatsApp(telefono, mensaje) {
+  const tel = String(telefono || '').trim();
+  let dig = tel.replace(/\D/g, '');
+  if (dig.startsWith('00')) dig = dig.slice(2);
+  else if (!tel.startsWith('+') && dig.length === 9) dig = '34' + dig; // móvil español sin prefijo
+  return `https://wa.me/${dig}?text=${encodeURIComponent(mensaje)}`;
+}
 export const fmtTelefono = (t) => (t || '').replace(/\D/g, '').replace(/^(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3') || t || '';

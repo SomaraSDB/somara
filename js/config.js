@@ -38,6 +38,14 @@ export const NOMBRE_CARPETA_COPIAS = 'Copias Somara';
 // ---------- Recordatorio por WhatsApp ----------
 export function mensajeRecordatorio({ hora, tratamiento }) {
   return `¡Buenas!
-Le recordamos que mañana a las ${hora} tiene hora reservada para ${tratamiento}.
-Si no pudiera asistir, o deseara modificar su cita, póngase en contacto por teléfono o Whats App.`;
+Tu centro de estética Somara te recuerda que mañana a las ${hora} tienes hora reservada para ${tratamiento}.
+Si no pudieras asistir, o desearas modificar tu cita, ponte en contacto por teléfono o Whats App.
+¡Gracias!`;
+}
+
+// Felicitación de cumpleaños (se envía desde la página principal).
+export function mensajeCumpleanos() {
+  return `¡Buenas!
+Desde tu centro de estética Somara, queremos celebrar tu cumpleaños, y para agradecer tu fidelidad con nosotras, ofrecerte un 15% de descuento en los tratamientos que te realices esta semana.
+¡Feliz cumpleaños!`;
 }
